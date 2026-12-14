@@ -63,6 +63,26 @@ test('product aliases and selections keep add-to-cart pointed at the waitlist pr
   );
 });
 
+test('product thumbnail selection keeps waitlist color prefill in sync', () => {
+  const dom = loadCatalogPage(
+    'product.html?id=mark-shorts',
+    '<div data-product-page></div>'
+  );
+  const { document } = dom.window;
+
+  const graphiteThumb = [...document.querySelectorAll('.pdp-thumbs button')]
+    .find((btn) => btn.dataset.color === 'graphite');
+
+  assert.ok(graphiteThumb);
+  graphiteThumb.click();
+
+  assert.equal(document.querySelector('[data-main-img]')?.getAttribute('src'), 'images/wix-clone/products/mark-shorts-graphite.jpg?v=20261029a');
+  assert.equal(
+    document.querySelector('.pdp-actions .btn-primary')?.getAttribute('href'),
+    'contact.html?piece=mark-shorts&size=S&color=Graphite'
+  );
+});
+
 test('unknown product URLs render a shop recovery state without product schema', () => {
   const dom = loadCatalogPage(
     'product.html?id=missing-piece',
