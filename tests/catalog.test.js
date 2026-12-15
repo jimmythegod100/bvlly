@@ -39,6 +39,48 @@ test('shop collection filter renders only matching products in configured order'
   assert.deepEqual(hrefs, ['product.html?id=mark-hood', 'product.html?id=bb-sweatsuit']);
 });
 
+test('collections landing page links each catalog group with accurate product counts', () => {
+  const dom = loadCatalogPage(
+    'collections.html',
+    '<div data-collections></div>'
+  );
+  const { document } = dom.window;
+
+  const cards = [...document.querySelectorAll('.fit-notes article')].map((card) => ({
+    title: card.querySelector('h3')?.textContent,
+    tagline: card.querySelector('p')?.textContent,
+    href: card.querySelector('a')?.getAttribute('href'),
+    label: card.querySelector('a')?.textContent
+  }));
+
+  assert.deepEqual(cards, [
+    {
+      title: 'Beware',
+      tagline: 'Gothic print. Pink and black.',
+      href: 'shop.html?collection=graphic',
+      label: 'Explore \u2192 2 pieces'
+    },
+    {
+      title: 'The Mark',
+      tagline: 'Micro ~1\u00d71\u2033 embroidered bully. Left chest. Pink and black.',
+      href: 'shop.html?collection=mark',
+      label: 'Explore \u2192 2 pieces'
+    },
+    {
+      title: 'Sets',
+      tagline: 'Matching tops + pants. One SKU.',
+      href: 'shop.html?collection=sets',
+      label: 'Explore \u2192 2 pieces'
+    },
+    {
+      title: 'Accessories',
+      tagline: 'The micro ~1\u00d71\u2033 mark, off the chest. Pink and black.',
+      href: 'shop.html?collection=accessories',
+      label: 'Explore \u2192 1 pieces'
+    }
+  ]);
+});
+
 test('product aliases and selections keep add-to-cart pointed at the waitlist prefill', () => {
   const dom = loadCatalogPage(
     'product.html?id=mark-zip-set&color=pink',
