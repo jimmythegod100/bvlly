@@ -120,6 +120,51 @@ test('mobile navigation toggle keeps menu state and labels in sync', () => {
   assert.equal(toggle.getAttribute('aria-label'), 'Open menu');
 });
 
+test('home collection carousel dots and controls stay tied to slide position', () => {
+  const dom = createPage(
+    'index.html',
+    'home',
+    '<header data-site-header></header><main><section data-home-collections></section></main><footer data-site-footer></footer>',
+    'Home | {{BRAND}}'
+  );
+  const { document, Event, HTMLElement } = dom.window;
+  const scrollCalls = [];
+
+  HTMLElement.prototype.scrollBy = function scrollBy(options) {
+    scrollCalls.push({ target: this, options });
+  };
+
+  loadScript(dom, 'js/site-config.js');
+  loadScript(dom, 'js/layout.js');
+
+  const firstCarousel = document.querySelector('[data-carousel]');
+  const firstTrack = firstCarousel.querySelector('[data-carousel-track]');
+  const firstSlide = firstTrack.children[0];
+  Object.defineProperty(firstSlide, 'offsetWidth', { configurable: true, value: 320 });
+  firstSlide.getBoundingClientRect = () => ({ width: 320 });
+
+  const dots = [...firstCarousel.querySelectorAll('[data-carousel-dots] span')];
+  assert.equal(document.querySelectorAll('.collection-row').length, 4);
+  assert.equal(firstTrack.children.length, 4);
+  assert.equal(dots.length, 4);
+  assert.equal(dots[0].classList.contains('is-active'), true);
+
+  firstCarousel.querySelector('[data-carousel-next]').click();
+  firstCarousel.querySelector('[data-carousel-prev]').click();
+
+  assert.equal(scrollCalls.length, 2);
+  assert.equal(scrollCalls[0].options.left, 332);
+  assert.equal(scrollCalls[0].options.behavior, 'smooth');
+  assert.equal(scrollCalls[1].options.left, -332);
+  assert.equal(scrollCalls[1].options.behavior, 'smooth');
+  assert.equal(scrollCalls.every((call) => call.target === firstTrack), true);
+
+  firstTrack.scrollLeft = 320;
+  firstTrack.dispatchEvent(new Event('scroll'));
+
+  assert.deepEqual(dots.map((dot) => dot.classList.contains('is-active')), [false, true, false, false]);
+});
+
 test('shop SEO URLs preserve the active collection filter', () => {
   const dom = loadLayoutPage(
     'shop.html?collection=sets',
