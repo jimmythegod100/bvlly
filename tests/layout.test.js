@@ -70,6 +70,47 @@ test('contact submission rolls selected product interests into FormSubmit fields
   assert.equal(document.querySelector('input[name="size"]').value, 'M, XL');
 });
 
+test('contact waitlist URL prefills are serialized for FormSubmit on submit', () => {
+  const dom = createPage(
+    'contact.html?piece=mark-zip-set&size=XL&color=Pink',
+    'contact',
+    `
+      <header data-site-header></header>
+      <main>
+        <div data-contact-info></div>
+        <form data-contact-form>
+          <input type="hidden" name="_next">
+          <input type="hidden" name="_subject">
+          <input type="hidden" name="piece" value="">
+          <div data-piece-checks></div>
+          <div data-size-checks></div>
+          <textarea name="message"></textarea>
+        </form>
+      </main>
+      <footer data-site-footer></footer>
+    `,
+    'Contact | BVLLY'
+  );
+  loadScript(dom, 'js/site-config.js');
+  loadScript(dom, 'js/catalog.js');
+  loadScript(dom, 'js/layout.js');
+
+  const { document, Event } = dom.window;
+  const form = document.querySelector('[data-contact-form]');
+
+  assert.equal(document.querySelector('input[name="piece_interest"][value="Sets"]')?.checked, true);
+  assert.equal(document.querySelector('input[name="size_interest"][value="XL"]')?.checked, true);
+  assert.equal(
+    document.querySelector('textarea[name="message"]')?.getAttribute('placeholder'),
+    'Interested in Mark Zip Set. Pink. Size XL. Any sizing requests or additional notes...'
+  );
+
+  form.dispatchEvent(new Event('submit'));
+
+  assert.equal(document.querySelector('input[name="piece"]').value, 'Sets');
+  assert.equal(document.querySelector('input[name="size"]').value, 'XL');
+});
+
 test('footer waitlist form posts deterministic FormSubmit fields', () => {
   const dom = loadLayoutPage(
     'index.html',
