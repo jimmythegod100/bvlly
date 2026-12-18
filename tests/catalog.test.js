@@ -125,6 +125,28 @@ test('product thumbnail selection keeps waitlist color prefill in sync', () => {
   );
 });
 
+test('one-size product waitlist links preserve encoded size and color prefills', () => {
+  const dom = loadCatalogPage(
+    'product.html?id=mark-cap',
+    '<div data-product-page></div>'
+  );
+  const { document } = dom.window;
+
+  assert.equal(document.querySelector('h1')?.textContent, 'Mark Cap');
+  assert.equal(document.querySelector('.size-btn.is-active')?.dataset.size, 'One size');
+  assert.equal(
+    document.querySelector('.pdp-actions .btn-primary')?.getAttribute('href'),
+    'contact.html?piece=mark-cap&size=One%20size&color=Black'
+  );
+
+  document.querySelector('.swatch-btn[data-color="pink"]')?.click();
+
+  assert.equal(
+    document.querySelector('.pdp-actions .btn-white')?.getAttribute('href'),
+    'contact.html?piece=mark-cap&size=One%20size&color=Pink'
+  );
+});
+
 test('unknown product URLs render a shop recovery state without product schema', () => {
   const dom = loadCatalogPage(
     'product.html?id=missing-piece',
