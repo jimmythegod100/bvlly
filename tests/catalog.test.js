@@ -147,6 +147,25 @@ test('one-size product waitlist links preserve encoded size and color prefills',
   );
 });
 
+test('contact form prefills one-size accessory waitlist context', () => {
+  const dom = loadCatalogPage(
+    'contact.html?piece=mark-cap&size=One%20size&color=Pink',
+    `
+      <div data-piece-checks></div>
+      <div data-size-checks></div>
+      <input type="hidden" name="piece" value="">
+      <textarea name="message"></textarea>
+    `
+  );
+  const { document } = dom.window;
+
+  assert.equal(document.querySelector('input[name="piece_interest"][value="Accessories"]')?.checked, true);
+  assert.equal(
+    document.querySelector('textarea[name="message"]')?.getAttribute('placeholder'),
+    'Interested in Mark Cap. Pink. Size One size. Any sizing requests or additional notes...'
+  );
+});
+
 test('unknown product URLs render a shop recovery state without product schema', () => {
   const dom = loadCatalogPage(
     'product.html?id=missing-piece',
